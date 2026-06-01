@@ -1,13 +1,840 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>presentacion-emco</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Informe GARGIO - Análisis legal EMCO 2023</title>
+    <!-- Google Fonts para tipografía moderna -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome para iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        /* ==========================================================================
+           1. VARIABLES CSS (MOTOR DE TEMAS)
+           ========================================================================== */
+        :root {
+            /* MODO OSCURO (Por defecto) */
+            --bg-color: #020617;        /* Azul muy oscuro, casi negro */
+            --slide-bg: #0f172a;        /* Azul pizarra oscuro */
+            --text-primary: #f8fafc;    /* Blanco hielo */
+            --text-secondary: #94a3b8;  /* Gris azulado */
+            --accent-primary: #ef4444;  /* Rojo Alerta (Ciberseguridad) */
+            --accent-secondary: #06b6d4;/* Cian Tecnológico */
+            --border-color: rgba(255, 255, 255, 0.1);
+            --card-bg: rgba(30, 41, 59, 0.6);
+            --grid-color: rgba(6, 182, 212, 0.05);
+            --shadow-color: rgba(0, 0, 0, 0.5);
+            --btn-hover: rgba(255, 255, 255, 0.1);
+            --table-header: rgba(239, 68, 68, 0.15);
+        }
+
+        :root.light-mode {
+            /* MODO CLARO */
+            --bg-color: #e2e8f0;        /* Gris claro */
+            --slide-bg: #f8fafc;        /* Blanco nieve */
+            --text-primary: #0f172a;    /* Texto oscuro principal */
+            --text-secondary: #475569;  /* Texto gris oscuro */
+            --accent-primary: #dc2626;  /* Rojo intenso oscuro */
+            --accent-secondary: #0891b2;/* Cian oscuro */
+            --border-color: rgba(0, 0, 0, 0.1);
+            --card-bg: rgba(255, 255, 255, 0.8);
+            --grid-color: rgba(8, 145, 178, 0.05);
+            --shadow-color: rgba(0, 0, 0, 0.1);
+            --btn-hover: rgba(0, 0, 0, 0.05);
+            --table-header: rgba(220, 38, 38, 0.1);
+        }
+
+        /* ==========================================================================
+           2. ESTILOS GLOBALES
+           ========================================================================== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden; /* Evitar scroll nativo de la página */
+            transition: background-color 0.5s ease;
+        }
+
+        /* ==========================================================================
+           3. ESTRUCTURA DE LA PRESENTACIÓN (CAROUSEL)
+           ========================================================================== */
+        #presentation-wrapper {
+            width: 1280px;
+            height: 720px;
+            position: relative;
+        }
+
+        /* Contenedor que se desplaza (slider) */
+        #slider {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        /* ==========================================================================
+           4. DISEÑO DE CADA DIAPOSITIVA (SLIDE)
+           ========================================================================== */
+        .slide {
+            min-width: 100%;
+            height: 100%;
+            background-color: var(--slide-bg);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 25px 50px -12px var(--shadow-color);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: all 0.5s ease;
+            /* Efecto cuadrícula de fondo */
+            background-image: linear-gradient(var(--grid-color) 1px, transparent 1px),
+                              linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+
+        /* Orbes Luminosos de Fondo (Glassmorphism) */
+        .slide::before, .slide::after {
+            content: '';
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            z-index: 0;
+            opacity: 0.5;
+            transition: all 0.5s ease;
+        }
+
+        .slide::before {
+            top: -100px;
+            right: -100px;
+            width: 400px;
+            height: 400px;
+            background: var(--accent-primary);
+        }
+
+        .slide::after {
+            bottom: -100px;
+            left: -100px;
+            width: 300px;
+            height: 300px;
+            background: var(--accent-secondary);
+        }
+
+        /* Asegurar que el contenido esté por encima del fondo */
+        .slide-header, .content, .slide-footer {
+            position: relative;
+            z-index: 2;
+        }
+
+        /* ==========================================================================
+           5. INTERFAZ SUPERIOR (HEADER)
+           ========================================================================== */
+        .slide-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 30px 50px;
+            border-bottom: 1px solid var(--border-color);
+            background: rgba(var(--slide-bg), 0.8);
+            backdrop-filter: blur(10px); /* Efecto vidrio */
+        }
+
+        .logo {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--text-primary);
+        }
+
+        .logo span { color: var(--accent-primary); }
+
+        .section-tag {
+            font-family: 'Share Tech Mono', monospace;
+            color: var(--accent-secondary);
+            font-size: 14px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* ==========================================================================
+           6. ÁREA DE CONTENIDO
+           ========================================================================== */
+        .content {
+            flex-grow: 1;
+            padding: 40px 60px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Tipografía */
+        .title-huge {
+            font-size: 64px;
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 20px;
+        }
+
+        .title-huge .red { color: var(--accent-primary); }
+        .title-huge .cyan { color: var(--accent-secondary); }
+
+        .title-section {
+            font-size: 42px;
+            font-weight: 700;
+            margin-bottom: 30px;
+            border-left: 5px solid var(--accent-primary);
+            padding-left: 20px;
+        }
+
+        .text-body {
+            font-size: 20px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .text-highlight { color: var(--text-primary); font-weight: 600; }
+
+        /* ==========================================================================
+           7. COMPONENTES ESPECÍFICOS (LAYOUTS)
+           ========================================================================== */
+        
+        /* Divisor */
+        .divider {
+            width: 80px;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+            margin: 25px 0;
+            border-radius: 2px;
+        }
+
+        /* Layout Dos Columnas */
+        .two-columns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            height: 100%;
+        }
+
+        /* Tarjetas de Contenido (Cards) */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 25px;
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-secondary);
+        }
+
+        .card-icon {
+            font-size: 32px;
+            color: var(--accent-secondary);
+            margin-bottom: 15px;
+        }
+
+        .card-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: var(--text-primary);
+        }
+
+        /* Tabla Estilo Legal/Cyber */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        th {
+            background: var(--table-header);
+            color: var(--accent-primary);
+            font-family: 'Share Tech Mono', monospace;
+            padding: 15px;
+            text-align: left;
+            font-size: 16px;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            font-size: 16px;
+        }
+        
+        tr:last-child td { border-bottom: none; }
+
+        /* Lista con viñetas personalizadas */
+        .cyber-list { list-style: none; padding: 0; }
+        .cyber-list li {
+            margin-bottom: 15px;
+            padding-left: 30px;
+            position: relative;
+            font-size: 18px;
+            color: var(--text-secondary);
+        }
+        .cyber-list li::before {
+            content: '>';
+            position: absolute;
+            left: 0;
+            color: var(--accent-primary);
+            font-family: 'Share Tech Mono', monospace;
+            font-weight: bold;
+        }
+
+        /* Botón de GitHub */
+        .github-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--text-primary);
+            color: var(--bg-color);
+            padding: 15px 30px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 20px;
+            margin-top: 30px;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 20px var(--shadow-color);
+            border: 2px solid transparent;
+        }
+
+        .github-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px var(--shadow-color);
+            background: var(--slide-bg);
+            color: var(--text-primary);
+            border-color: var(--text-primary);
+        }
+
+        /* ==========================================================================
+           8. INTERFAZ INFERIOR (FOOTER Y CONTROLES)
+           ========================================================================== */
+        .slide-footer {
+            padding: 20px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: 'Share Tech Mono', monospace;
+            color: var(--text-secondary);
+            font-size: 14px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* Botón Tema Global (Flotante) */
+        #theme-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 10px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-family: 'Share Tech Mono', monospace;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+
+        #theme-toggle:hover { background: var(--btn-hover); }
+
+        /* Controles de Navegación */
+        .controls {
+            position: absolute;
+            bottom: 20px;
+            right: 50%;
+            transform: translateX(50%);
+            z-index: 100;
+            display: flex;
+            gap: 10px;
+        }
+
+        .nav-btn {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            background: var(--btn-hover);
+            transform: scale(1.1);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            transform: scale(1);
+        }
+
+        /* Puntos Indicadores */
+        .progress-dots {
+            position: absolute;
+            bottom: 75px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            z-index: 100;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--border-color);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .dot.active {
+            background: var(--accent-secondary);
+            transform: scale(1.5);
+        }
+
+        /* Estilos para el texto de advertencia */
+        .warning-text {
+            color: var(--accent-primary);
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- BOTÓN DE MODO CLARO/OSCURO -->
+    <button id="theme-toggle">
+        <i class="fa-solid fa-moon"></i> <span>Tema Claro</span>
+    </button>
+
+    <div id="presentation-wrapper">
+        <div id="slider">
+
+            <!-- SLIDE 1: PORTADA -->
+            <div class="slide">
+                <div class="slide-header">
+                    <div class="logo">GARGIO <span>.</span></div>
+                    <div class="section-tag">Análisis Legal</div>
+                </div>
+                <div class="content" style="justify-content: center; align-items: center; text-align: center;">
+                    <p class="text-body" style="font-family: 'Share Tech Mono'; letter-spacing: 3px; color: var(--accent-primary);">REPORTE CONFIDENCIAL</p>
+                    <h1 class="title-huge">Caso EMCO <span class="cyan">2023</span></h1>
+                    <div class="divider" style="margin: 30px auto;"></div>
+                    <p class="text-body" style="max-width: 800px; font-size: 24px;">
+                        Análisis de normativa, delitos, responsabilidades y recomendaciones del hackeo al Estado Mayor Conjunto de Chile.
+                    </p>
+                </div>
+                <div class="slide-footer"><span>INFORME GENERADO SEGÚN RÚBRICA U02</span><span>01 / 08</span></div>
+            </div>
+
+            <!-- SLIDE 2: RESUMEN EJECUTIVO -->
+            <div class="slide">
+                <div class="slide-header">
+                    <div class="logo">GARGIO <span>.</span></div>
+                    <div class="section-tag">01. Resumen Ejecutivo</div>
+                </div>
+                <div class="content">
+                    <h2 class="title-section">Brecha de Seguridad: <span class="red">Rhysida</span></h2>
+                    <div class="two-columns">
+                        <div>
+                            <p class="text-body">
+                                En 2023, el grupo de ransomware <strong>Rhysida</strong> atacó el Estado Mayor Conjunto de Chile (EMCO), logrando acceso no autorizado a sistemas militares críticos.
+                            </p>
+                            <p class="text-body">
+                                El incidente comprometió cerca de <span class="text-highlight">400.000 archivos confidenciales</span> (350 GB de información), incluyendo datos personales de funcionarios, documentos de inteligencia y comunicaciones internas.
+                            </p>
+                            <div class="card" style="margin-top: 20px; border-left: 4px solid var(--accent-primary);">
+                                <p class="text-body" style="margin-bottom: 0; font-style: italic;">
+                                    "La filtración demuestra un impacto relevante en la seguridad nacional, la privacidad de los afectados y la integridad de la infraestructura cibernética estatal."
+                                </p>
+                            </div>
+                        </div>
+                        <div style="display: flex; flex-direction: column; justify-content: center;">
+                            <ul class="cyber-list">
+                                <li>Ataque combinado de acceso indebido.</li>
+                                <li>Interceptación de información.</li>
+                                <li>Daño a la confidencialidad.</li>
+                                <li>Carácter militar de los datos afectados.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="slide-footer"><span>CONTEXTO DEL INCIDENTE</span><span>02 / 08</span></div>
+            </div>
+
+            <!-- SLIDE 3: MARCO NORMATIVO -->
+            <div class="slide">
+                <div class="slide-header">
+                    <div class="logo">GARGIO <span>.</span></div>
+                    <div class="section-tag">02. Marco Normativo</div>
+                </div>
+                <div class="content">
+                    <h2 class="title-section">Leyes y Estándares <span class="cyan">Aplicables</span></h2>
+                    <p class="text-body">El hackeo se enmarca en normas nacionales e internacionales que protegen sistemas informáticos e inteligencia.</p>
+                    
+                    <div class="card-grid">
+                        <div class="card">
+                            <i class="fa-solid fa-scale-balanced card-icon"></i>
+                            <h3 class="card-title">Ley 21.459 (Delitos Informáticos)</h3>
+                            <p class="text-body" style="font-size: 16px;">Tipifica el acceso indebido a sistemas, la interceptación de datos y el daño informático. Conductas evidentes en la intrusión de Rhysida.</p>
+                        </div>
+                        <div class="card">
+                            <i class="fa-solid fa-user-shield card-icon" style="color: var(--accent-primary);"></i>
+                            <h3 class="card-title">Ley 19.628 (Protección Datos)</h3>
+                            <p class="text-body" style="font-size: 16px;">Aplicable por la filtración de datos personales y sensibles de funcionarios, activando derechos ARCO.</p>
+                        </div>
+                        <div class="card">
+                            <i class="fa-solid fa-building-shield card-icon"></i>
+                            <h3 class="card-title">Ley 19.974 (Inteligencia del Estado)</h3>
+                            <p class="text-body" style="font-size: 16px;">Protege la información estatal. El EMCO es defensa nacional; su vulneración afecta directamente la seguridad del país.</p>
+                        </div>
+                        <div class="card">
+                            <i class="fa-solid fa-globe card-icon" style="color: var(--text-primary);"></i>
+                            <h3 class="card-title">NIST Cybersecurity Framework</h3>
+                            <p class="text-body" style="font-size: 16px;">Estándar internacional de buenas prácticas para la identificación, protección, detección y respuesta a incidentes.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="slide-footer"><span>JUSTIFICACIÓN LEGAL</span><span>03 / 08</span></div>
+            </div>
+
+            <!-- SLIDE 4: DELITOS TIPIFICADOS -->
+            <div class="slide">
+                <div class="slide-header">
+                    <div class="logo">GARGIO <span>.</span></div>
+                    <div class="section-tag">03. Delitos</div>
+                </div>
+                <div class="content">
+                    <h2 class="title-section">Tipificación según <span class="red">Ley 21.459</span></h2>
+                    
+                    <table style="margin-top: 20px;">
+                        <thead>
+                            <tr>
+                                <th style="width: 20%;">ARTÍCULO</th>
+                                <th style="width: 35%;">DESCRIPCIÓN DE LA LEY</th>
+                                <th style="width: 45%;">APLICACIÓN AL CASO EMCO</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="font-weight: bold; color: var(--text-primary);">Artículo 2°</td>
+                                <td>Acceso indebido: Acceder sin autorización a un sistema informático protegido.</td>
+                                <td>Rhysida obtuvo acceso no autorizado a sistemas del EMCO y navegó en repositorios militares confidenciales.</td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight: bold; color: var(--text-primary);">Artículo 3°</td>
+                                <td>Interceptación de datos: Extraer información de un sistema sin consentimiento.</td>
+                                <td>La extracción y filtración de cerca de <span class="warning-text">400.000 archivos</span> militares constituye exfiltración.</td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight: bold; color: var(--text-primary);">Artículo 4°</td>
+                                <td>Daño o alteración de datos: Destruir o inutilizar datos de un sistema.</td>
+                                <td>El uso de ransomware y el posible cifrado de archivos demuestra daño a la integridad de los datos.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="slide-footer"><span>ANÁLISIS PENAL CHILE</span><span>04 / 08</span></div>
+            </div>
+
+            <!-- SLIDE 5: RESPONSABILIDADES -->
+            <div class="slide">
+                <div class="slide-header">
+                    <div class="logo">GARGIO <span>.</span></div>
+                    <div class="section-tag">04. Actores</div>
+                </div>
+                <div class="content">
+                    <h2 class="title-section">Análisis de <span class="cyan">Responsabilidades</span></h2>
+                    <div class="two-columns" style="grid-template-columns: 1fr 1fr 1fr; gap: 20px;">
+                        
+                        <!-- Actor 1 -->
+                        <div class="card" style="border-top: 4px solid var(--accent-primary);">
+                            <h3 class="card-title" style="text-align: center;">Grupo Rhysida</h3>
+                            <div class="divider" style="margin: 10px auto; width: 40px;"></div>
+                            <ul class="cyber-list" style="margin-top: 20px;">
+                                <li style="font-size: 15px;"><strong>Penal:</strong> Por los delitos tipificados en la Ley 21.459 (acceso, interceptación, daño).</li>
+                                <li style="font-size: 15px;"><strong>Civil:</strong> Por los daños y perjuicios derivados de la exposición de datos, que pueden generar reclamos.</li>
+                            </ul>
+                        </div>
+
+                        <!-- Actor 2 -->
+                        <div class="card" style="border-top: 4px solid var(--text-primary);">
+                            <h3 class="card-title" style="text-align: center;">EMCO</h3>
+                            <div class="divider" style="margin: 10px auto; width: 40px;"></div>
+                            <ul class="cyber-list" style="margin-top: 20px;">
+                                <li style="font-size: 15px;"><strong>Administrativa:</strong> Deficiencias en seguridad e inteligencia, incumpliendo Ley 19.974.</li>
+                                <li style="font-size: 15px;"><strong>Civil:</strong> Falta de medidas para resguardar información confidencial, implicando obligaciones de reparación.</li>
+                            </ul>
+                        </div>
+
+                        <!-- Actor 3 -->
+                        <div class="card" style="border-top: 4px solid var(--accent-secondary);">
+                            <h3 class="card-title" style="text-align: center;">Funcionarios IT</h3>
+                            <div class="divider" style="margin: 10px auto; width: 40px;"></div>
+                            <ul class="cyber-list" style="margin-top: 20px;">
+                                <li style="font-size: 15px;"><strong>Administrativa:</strong> Omisión o negligencia en controles, monitoreo y respuesta.</li>
+                                <li style="font-size: 15px;"><strong>Civil:</strong> Daño moral a titulares afectados, vulnerando Ley 19.628.</li>
+                            </ul>
+                        </div>
+
+                    </div>
+                </div>
+                <div class="slide-footer"><span>EVALUACIÓN DE CULPABILIDAD</span><span>05 / 08</span></div>
+            </div>
+
+            <!-- SLIDE 6: DATOS COMPROMETIDOS -->
+            <div class="slide">
+                <div class="slide-header">
+                    <div class="logo">GARGIO <span>.</span></div>
+                    <div class="section-tag">05. Tratamiento de Datos</div>
+                </div>
+                <div class="content">
+                    <h2 class="title-section">Impacto a Derechos <span class="cyan">ARCO</span> (Ley 19.628)</h2>
+                    
+                    <div class="two-columns">
+                        <div>
+                            <h3 style="margin-bottom: 15px; color: var(--text-primary);">Tipos de Datos Expuestos</h3>
+                            <ul class="cyber-list">
+                                <li><strong>Identidad (Personales):</strong> Nombres, cargos, correos, documentos.</li>
+                                <li><strong>Comunicaciones (Personales):</strong> Mensajes y correos profesionales.</li>
+                                <li><strong class="warning-text">Médica/Disciplinaria (Sensibles):</strong> Antecedentes de salud y evaluaciones que requieren protección reforzada.</li>
+                            </ul>
+                        </div>
+                        <div style="background: var(--card-bg); padding: 20px; border-radius: 12px; border: 1px solid var(--border-color);">
+                            <h3 style="margin-bottom: 15px; color: var(--accent-secondary);">Derechos Afectados</h3>
+                            <p class="text-body" style="font-size: 15px; margin-bottom: 10px;"><strong>A - Acceso:</strong> Afectados deben poder conocer qué datos suyos fueron filtrados.</p>
+                            <p class="text-body" style="font-size: 15px; margin-bottom: 10px;"><strong>R - Rectificación:</strong> Derecho a corregir datos inexactos en registros filtrados.</p>
+                            <p class="text-body" style="font-size: 15px; margin-bottom: 0;"><strong>C - Cancelación:</strong> Solicitar eliminación de datos tratados ilícitamente o innecesarios.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="slide-footer"><span>PRIVACIDAD E IDENTIDAD</span><span>06 / 08</span></div>
+            </div>
+            
+            <!-- SLIDE 7: BITÁCORA IA -->
+            <div class="slide">
+                <div class="slide-header">
+                    <div class="logo">GARGIO <span>.</span></div>
+                    <div class="section-tag">06. Metodología</div>
+                </div>
+                <div class="content">
+                    <h2 class="title-section">Bitácora de Uso de <span class="cyan">IA</span></h2>
+                    <p class="text-body" style="margin-bottom: 15px;">Registro de interacción con IA para estructurar y evaluar el caso EMCO Chile 2023.</p>
+                    
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>SECCIÓN</th>
+                                <th>ACCIÓN ACEPTADA</th>
+                                <th>CORRECCIÓN HUMANA</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="font-weight: bold; color: var(--text-primary);">Resumen</td>
+                                <td>Estructura clara del incidente.</td>
+                                <td>Se ajustó el foco a la filtración de datos personales y al alcance militar.</td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight: bold; color: var(--text-primary);">Marco normativo</td>
+                                <td>Identificación de normas nacionales.</td>
+                                <td>Se incluyó explícitamente la Ley 19.974 y se justificó NIST.</td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight: bold; color: var(--text-primary);">Datos personales</td>
+                                <td>Clasificación entre datos.</td>
+                                <td>Se enfatizó el daño directo a los derechos de acceso, rectificación y cancelación.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p class="text-body" style="font-size: 14px; margin-top: 15px; font-style: italic;">
+                        *Nota: La IA operó como agente de apoyo bajo supervisión, documentando prompts para mantener trazabilidad y rigor legal.
+                    </p>
+                </div>
+                <div class="slide-footer"><span>TRANSPARENCIA TECNOLÓGICA</span><span>07 / 08</span></div>
+            </div>
+
+            <!-- SLIDE 8: CONCLUSIONES, QR Y GITHUB -->
+            <div class="slide">
+                <div class="slide-header">
+                    <div class="logo">GARGIO <span>.</span></div>
+                    <div class="section-tag">07. Resolución</div>
+                </div>
+                <div class="content" style="text-align: center; justify-content: center; align-items: center;">
+                    <h2 class="title-huge" style="font-size: 50px;">Conclusiones y <span class="cyan">Recomendaciones</span></h2>
+                    <p class="text-body" style="max-width: 900px; margin: 0 auto 15px auto;">
+                        El caso demuestra que la seguridad de datos es fundamental en la defensa nacional. La urgencia recae en fortalecer controles: <strong>Cifrado de datos sensibles</strong>, <strong>MFA obligatorio</strong>, <strong>Auditorías periódicas</strong> y un <strong>Plan de respuesta</strong> claro.
+                    </p>
+                    
+                    <h3 style="font-size: 38px; color: var(--accent-primary); margin-bottom: 20px; font-family: 'Share Tech Mono'; letter-spacing: 2px;">¡Gracias Compañeros!</h3>
+                    
+                    <div style="margin: 15px 0; width: 100px; height: 2px; background: var(--border-color);"></div>
+
+                    <!-- Zona Inferior: Perfil y QR divididos -->
+                    <div style="display: flex; gap: 60px; justify-content: center; align-items: center; margin-top: 10px;">
+                        
+                        <!-- Izquierda: Botón de GitHub -->
+                        <div style="display: flex; flex-direction: column; align-items: center;">
+                            <p class="text-body" style="font-size: 16px; margin-bottom: 5px;">Documentación y perfil del autor:</p>
+                            <a href="https://github.com/GiovanniG-afk" target="_blank" class="github-btn" style="margin-top: 10px;">
+                                <i class="fa-brands fa-github"></i>
+                                GiovanniG-afk
+                            </a>
+                        </div>
+                        
+                        <!-- Línea Divisoria Vertical -->
+                        <div style="width: 2px; height: 120px; background: var(--border-color);"></div>
+
+                        <!-- Derecha: Código QR -->
+                        <div style="display: flex; flex-direction: column; align-items: center;">
+                            <p class="text-body" style="font-size: 16px; margin-bottom: 15px;">Escanear para descargar PPT</p>
+                            <div style="background: white; padding: 10px; border-radius: 12px; box-shadow: 0 10px 25px var(--shadow-color); transition: transform 0.3s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                                <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=https://github.com/GiovanniG-afk" alt="QR Descarga PPT" style="display: block; width: 120px; height: 120px;">
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+                <div class="slide-footer"><span>CIERRE DE INFORME</span><span>08 / 08</span></div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- PUNTOS DE PAGINACIÓN Y BOTONES -->
+    <div class="progress-dots" id="dotsContainer"></div>
+    <div class="controls">
+        <button class="nav-btn" id="prevBtn" title="Anterior (Flecha Izquierda)"><i class="fa-solid fa-chevron-left"></i></button>
+        <button class="nav-btn" id="nextBtn" title="Siguiente (Flecha Derecha)"><i class="fa-solid fa-chevron-right"></i></button>
+    </div>
+
+    <!-- LOGICA JAVASCRIPT -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Variables de navegación
+            const slider = document.getElementById('slider');
+            const slides = document.querySelectorAll('.slide');
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const dotsContainer = document.getElementById('dotsContainer');
+            
+            let currentSlide = 0;
+            const totalSlides = slides.length;
+
+            // 1. Crear Puntos Indicadores Dinámicamente
+            for(let i = 0; i < totalSlides; i++) {
+                const dot = document.createElement('div');
+                dot.classList.add('dot');
+                if(i === 0) dot.classList.add('active');
+                
+                // Hacer puntos clickeables
+                dot.addEventListener('click', () => {
+                    goToSlide(i);
+                });
+                
+                dotsContainer.appendChild(dot);
+            }
+            const dots = document.querySelectorAll('.dot');
+
+            // 2. Función Principal de Navegación
+            function updateSlider() {
+                // Mover el contenedor flex horizontalmente
+                slider.style.transform = `translateX(-${currentSlide * 100}%)`;
+                
+                // Actualizar estado de botones
+                prevBtn.disabled = currentSlide === 0;
+                nextBtn.disabled = currentSlide === totalSlides - 1;
+
+                // Actualizar puntos
+                dots.forEach((dot, index) => {
+                    dot.classList.toggle('active', index === currentSlide);
+                });
+            }
+
+            function goToSlide(index) {
+                if(index >= 0 && index < totalSlides) {
+                    currentSlide = index;
+                    updateSlider();
+                }
+            }
+
+            // 3. Eventos de Click en Botones
+            prevBtn.addEventListener('click', () => goToSlide(currentSlide - 1));
+            nextBtn.addEventListener('click', () => goToSlide(currentSlide + 1));
+
+            // 4. Navegación con Teclado
+            document.addEventListener('keydown', (e) => {
+                if(e.key === 'ArrowRight' || e.key === ' ') {
+                    goToSlide(currentSlide + 1);
+                } else if (e.key === 'ArrowLeft') {
+                    goToSlide(currentSlide - 1);
+                }
+            });
+
+            // Inicializar estado de botones
+            updateSlider();
+
+            // 5. Lógica del Botón de Modo Claro/Oscuro
+            const themeToggleBtn = document.getElementById('theme-toggle');
+            const root = document.documentElement;
+            let isLightMode = false;
+
+            themeToggleBtn.addEventListener('click', () => {
+                isLightMode = !isLightMode;
+                const icon = themeToggleBtn.querySelector('i');
+                const text = themeToggleBtn.querySelector('span');
+
+                if (isLightMode) {
+                    root.classList.add('light-mode');
+                    icon.classList.remove('fa-moon');
+                    icon.classList.add('fa-sun');
+                    text.textContent = 'Tema Oscuro';
+                } else {
+                    root.classList.remove('light-mode');
+                    icon.classList.remove('fa-sun');
+                    icon.classList.add('fa-moon');
+                    text.textContent = 'Tema Claro';
+                }
+            });
+        });
+    </script>
+</body>
 </html>
